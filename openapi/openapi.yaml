@@ -1,0 +1,234 @@
+openapi: 3.1.0
+info:
+  title: AI Meeting Summary & Task Management API
+  description: |
+    API for AI-powered meeting summarization and action item extraction.
+  version: 0.1.0
+
+servers:
+  - url: http://localhost:3000
+
+tags:
+  - name: Meetings
+  - name: Summaries
+  - name: Tasks
+
+paths:
+  /api/meetings:
+    get:
+      tags: [Meetings]
+      summary: List all meetings
+      responses:
+        "200":
+          description: Meeting list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Meeting"
+
+    post:
+      tags: [Meetings]
+      summary: Create a meeting
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateMeetingRequest"
+      responses:
+        "201":
+          description: Meeting created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+  /api/meetings/{meetingId}:
+    get:
+      tags: [Meetings]
+      summary: Get meeting detail
+      parameters:
+        - $ref: "#/components/parameters/MeetingId"
+      responses:
+        "200":
+          description: Meeting detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Meeting"
+
+    delete:
+      tags: [Meetings]
+      summary: Delete meeting
+      parameters:
+        - $ref: "#/components/parameters/MeetingId"
+      responses:
+        "204":
+          description: Meeting deleted
+
+  /api/meetings/{meetingId}/summary:
+    post:
+      tags: [Summaries]
+      summary: Generate AI summary for a meeting
+      parameters:
+        - $ref: "#/components/parameters/MeetingId"
+      responses:
+        "200":
+          description: Summary generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+
+    get:
+      tags: [Summaries]
+      summary: Get meeting summary
+      parameters:
+        - $ref: "#/components/parameters/MeetingId"
+      responses:
+        "200":
+          description: Summary detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Summary"
+
+  /api/meetings/{meetingId}/tasks:
+    post:
+      tags: [Tasks]
+      summary: Extract AI action items from meeting
+      parameters:
+        - $ref: "#/components/parameters/MeetingId"
+      responses:
+        "200":
+          description: Tasks extracted
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+    get:
+      tags: [Tasks]
+      summary: List tasks by meeting
+      parameters:
+        - $ref: "#/components/parameters/MeetingId"
+      responses:
+        "200":
+          description: Task list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Task"
+
+  /api/tasks/{taskId}:
+    patch:
+      tags: [Tasks]
+      summary: Update task status or fields
+      parameters:
+        - $ref: "#/components/parameters/TaskId"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateTaskRequest"
+      responses:
+        "200":
+          description: Task updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Task"
+
+components:
+  parameters:
+    MeetingId:
+      name: meetingId
+      in: path
+      required: true
+      schema:
+        type: string
+
+    TaskId:
+      name: taskId
+      in: path
+      required: true
+      schema:
+        type: string
+
+  schemas:
+    Meeting:
+      type: object
+      required: [id, title, createdAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+
+    Summary:
+      type: object
+      required: [id, meetingId, content]
+      properties:
+        id:
+          type: string
+        meetingId:
+          type: string
+        content:
+          type: string
+
+    Task:
+      type: object
+      required: [id, meetingId, title, status]
+      properties:
+        id:
+          type: string
+        meetingId:
+          type: string
+        title:
+          type: string
+        assignee:
+          type: string
+          nullable: true
+        dueDate:
+          type: string
+          format: date-time
+          nullable: true
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
+
+    CreateMeetingRequest:
+      type: object
+      required: [title]
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+
+    UpdateTaskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        assignee:
+          type: string
+        dueDate:
+          type: string
+          format: date-time
+        status:
+          type: string
+          enum: [TODO, IN_PROGRESS, DONE]
